@@ -6,7 +6,7 @@
     <parent>
         <groupId>org.infinispan.tutorial.simple</groupId>
         <artifactId>infinispan-simple-tutorials</artifactId>
-        <version>16.3.0</version>
+        <version>16.3.2</version>
         <relativePath>../../pom.xml</relativePath>
     </parent>
 
@@ -15,7 +15,7 @@
 
     <properties>
         <!-- Micrometer version must be aligned with Infinispan's. -->
-        <version.micrometer>1.17.1</version.micrometer>
+        <version.micrometer>1.18.0</version.micrometer>
     </properties>
 
     <build>

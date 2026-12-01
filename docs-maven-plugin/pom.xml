@@ -5,14 +5,14 @@
    <modelVersion>4.0.0</modelVersion>
     <parent>
         <relativePath>../../pom.xml</relativePath>
-        <version>16.3.0</version>
+        <version>16.3.2</version>
         <groupId>org.infinispan.tutorial.simple</groupId>
         <artifactId>infinispan-simple-tutorials</artifactId>
     </parent>
 
    <groupId>org.infinispan.tutorial.simple</groupId>
    <artifactId>docs-maven-plugin</artifactId>
-   <version>16.3.0</version>
+   <version>16.3.2</version>
    <packaging>jar</packaging>
 
    <properties>
@@ -20,7 +20,7 @@
       <maven.compiler.target>17</maven.compiler.target>
       <maven.compiler.release>17</maven.compiler.release>
       <asciidoctorj.version>3.0.1</asciidoctorj.version>
-      <jackson.version>2.22.3</jackson.version>
+      <jackson.version>2.23.0</jackson.version>
    </properties>
 
    <dependencies>

@@ -4,14 +4,14 @@
     <artifactId>infinispan-simple-tutorials-kotlin</artifactId>
     <parent>
         <relativePath>../../pom.xml</relativePath>
-        <version>16.3.0</version>
+        <version>16.3.2</version>
         <groupId>org.infinispan.tutorial.simple</groupId>
         <artifactId>infinispan-simple-tutorials</artifactId>
     </parent>
     <name>Infinispan Simple Tutorials: Kotlin</name>
 
     <properties>
-        <kotlin.version>2.4.20</kotlin.version>
+        <kotlin.version>2.4.21</kotlin.version>
     </properties>
     <build>
         <sourceDirectory>${project.basedir}/src/main/kotlin</sourceDirectory>
