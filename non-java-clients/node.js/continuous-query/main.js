@@ -2,12 +2,12 @@
 
 const ispn = require('infinispan');
 const protobuf = require('protobufjs');
-const { setup, host, port, password } = require('../setup');
+const { setup, host, port, connectionOpts } = require('../setup');
 
 const instaPostProto = `syntax = "proto3";
 package tutorial;
 /**
- * @TypeId(1000050)
+ * @TypeId(1000043)
  */
 message InstaPost {
     string id = 1;
@@ -15,28 +15,16 @@ message InstaPost {
     string hashtag = 3;
 }`;
 
-const authOpts = {
-  authentication: {
-    enabled: true,
-    saslMechanism: 'SCRAM-SHA-256',
-    userName: 'admin',
-    password
-  }
-};
-
 function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 async function main() {
-  await setup();
-
   const root = protobuf.parse(instaPostProto).root;
   const InstaPost = root.lookupType('.tutorial.InstaPost');
 
   // Register the schema on the server
-  const metaClient = await ispn.client({port, host}, {
-    ...authOpts,
+  const metaClient = await setup({
     cacheName: '___protobuf_metadata',
     dataFormat: {keyType: 'text/plain', valueType: 'text/plain'}
   });
@@ -49,19 +37,17 @@ async function main() {
   }
 
   // Connect to a protostream cache
-  const client = await ispn.client({port, host}, {
-    ...authOpts,
+  const client = await ispn.client({port, host}, connectionOpts({
     cacheName: 'protoStreamCache',
-    topologyUpdates: false,
     dataFormat: {
       keyType: 'text/plain',
       valueType: 'application/x-protostream'
     }
-  });
+  }));
 
   try {
     client.registerProtostreamRoot(root);
-    client.registerProtostreamType('.tutorial.InstaPost', 1000050);
+    client.registerProtostreamType('.tutorial.InstaPost', 1000043);
 
     await client.clear();
 
@@ -108,11 +94,10 @@ async function main() {
   }
 
   // Clean up schema
-  const cleanupClient = await ispn.client({port, host}, {
-    ...authOpts,
+  const cleanupClient = await ispn.client({port, host}, connectionOpts({
     cacheName: '___protobuf_metadata',
     dataFormat: {keyType: 'text/plain', valueType: 'text/plain'}
-  });
+  }));
   try {
     await cleanupClient.remove('tutorial/InstaPost.proto');
   } finally {

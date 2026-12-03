@@ -2,7 +2,7 @@
 
 const ispn = require('infinispan');
 const protobuf = require('protobufjs');
-const { setup, host, port, password } = require('../setup');
+const { setup, host, port, connectionOpts } = require('../setup');
 
 const personProto = `syntax = "proto3";
 package tutorial;
@@ -23,25 +23,13 @@ const people = [
   {firstName: 'Draco',    lastName: 'Malfoy',  bornYear: 1980, bornIn: 'London'}
 ];
 
-const authOpts = {
-  authentication: {
-    enabled: true,
-    saslMechanism: 'SCRAM-SHA-256',
-    userName: 'admin',
-    password
-  }
-};
-
 async function main() {
-  await setup();
-
   // Parse the proto schema
   const root = protobuf.parse(personProto).root;
   const Person = root.lookupType('.tutorial.Person');
 
   // Register the schema on the server
-  const metaClient = await ispn.client({port, host}, {
-    ...authOpts,
+  const metaClient = await setup({
     cacheName: '___protobuf_metadata',
     dataFormat: {keyType: 'text/plain', valueType: 'text/plain'}
   });
@@ -54,15 +42,13 @@ async function main() {
   }
 
   // Connect to the protostream cache
-  const client = await ispn.client({port, host}, {
-    ...authOpts,
+  const client = await ispn.client({port, host}, connectionOpts({
     cacheName: 'protoStreamCache',
-    topologyUpdates: false,
     dataFormat: {
       keyType: 'text/plain',
       valueType: 'application/x-protostream'
     }
-  });
+  }));
 
   try {
     client.registerProtostreamRoot(root);
@@ -106,11 +92,10 @@ async function main() {
   }
 
   // Clean up schema
-  const cleanupClient = await ispn.client({port, host}, {
-    ...authOpts,
+  const cleanupClient = await ispn.client({port, host}, connectionOpts({
     cacheName: '___protobuf_metadata',
     dataFormat: {keyType: 'text/plain', valueType: 'text/plain'}
-  });
+  }));
   try {
     await cleanupClient.remove('tutorial/Person.proto');
   } finally {
