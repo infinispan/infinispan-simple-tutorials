@@ -1,20 +1,9 @@
 'use strict';
 
-const ispn = require('infinispan');
-const { setup, host, port, password } = require('../setup');
+const { setup } = require('../setup');
 
 async function main() {
-  await setup();
-
-  const client = await ispn.client({port, host}, {
-    cacheName: 'test',
-    authentication: {
-      enabled: true,
-      saslMechanism: 'SCRAM-SHA-256',
-      userName: 'admin',
-      password
-    }
-  });
+  const client = await setup({cacheName: 'test'});
 
   try {
     // Create a strong counter

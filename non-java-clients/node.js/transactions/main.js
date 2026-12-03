@@ -1,31 +1,17 @@
 'use strict';
 
 const ispn = require('infinispan');
-const { setup, host, port, password } = require('../setup');
-
-const authOpts = {
-  authentication: {
-    enabled: true,
-    saslMechanism: 'SCRAM-SHA-256',
-    userName: 'admin',
-    password
-  }
-};
+const { setup, host, port, connectionOpts } = require('../setup');
 
 const TX_CACHE_CONFIG =
-  '<distributed-cache>' +
+  '<distributed-cache statistics="true">' +
   '<encoding><key media-type="text/plain"/><value media-type="text/plain"/></encoding>' +
   '<transaction mode="NON_XA" locking="PESSIMISTIC"/>' +
   '</distributed-cache>';
 
 async function main() {
-  await setup();
-
   // Create a transactional cache
-  const adminClient = await ispn.client({port, host}, {
-    ...authOpts,
-    clientIntelligence: 'BASIC'
-  });
+  const adminClient = await setup();
   try {
     await adminClient.admin.getOrCreateCache('txCache', TX_CACHE_CONFIG);
   } finally {
@@ -33,15 +19,13 @@ async function main() {
   }
 
   // Connect to the transactional cache
-  const client = await ispn.client({port, host}, {
-    ...authOpts,
+  const client = await ispn.client({port, host}, connectionOpts({
     cacheName: 'txCache',
-    topologyUpdates: false,
     dataFormat: {
       keyType: 'text/plain',
       valueType: 'text/plain'
     }
-  });
+  }));
 
   try {
     await client.clear();

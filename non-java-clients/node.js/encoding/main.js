@@ -1,23 +1,11 @@
 'use strict';
 
 const ispn = require('infinispan');
-const { setup, host, port, password } = require('../setup');
-
-const authOpts = {
-  authentication: {
-    enabled: true,
-    saslMechanism: 'SCRAM-SHA-256',
-    userName: 'admin',
-    password
-  }
-};
+const { setup, host, port, connectionOpts } = require('../setup');
 
 async function main() {
-  await setup();
-
   // Connect with text/plain encoding
-  const textClient = await ispn.client({port, host}, {
-    ...authOpts,
+  const textClient = await setup({
     cacheName: 'textCache',
     dataFormat: {
       keyType: 'text/plain',
@@ -36,14 +24,13 @@ async function main() {
   }
 
   // Connect with application/json encoding
-  const jsonClient = await ispn.client({port, host}, {
-    ...authOpts,
+  const jsonClient = await ispn.client({port, host}, connectionOpts({
     cacheName: 'textCache',
     dataFormat: {
       keyType: 'text/plain',
       valueType: 'application/json'
     }
-  });
+  }));
 
   try {
     console.log('\n== Cache with application/json encoding ==');
