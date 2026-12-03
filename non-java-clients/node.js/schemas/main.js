@@ -1,7 +1,6 @@
 'use strict';
 
-const ispn = require('infinispan');
-const { setup, host, port, password } = require('../setup');
+const { setup } = require('../setup');
 
 const personProto = `syntax = "proto3";
 package tutorial;
@@ -19,19 +18,11 @@ message Person {
 }`;
 
 async function main() {
-  await setup();
-
-  const client = await ispn.client({port, host}, {
+  const client = await setup({
     cacheName: '___protobuf_metadata',
     dataFormat: {
       keyType: 'text/plain',
       valueType: 'text/plain'
-    },
-    authentication: {
-      enabled: true,
-      saslMechanism: 'SCRAM-SHA-256',
-      userName: 'admin',
-      password
     }
   });
 

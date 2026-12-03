@@ -63,3 +63,4 @@ infinispan-server-*
 library.*
 !/docs/
 /docs/
+!/infinispan-ai/mastra/.env

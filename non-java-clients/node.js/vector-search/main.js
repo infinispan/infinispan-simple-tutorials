@@ -2,7 +2,7 @@
 
 const ispn = require('infinispan');
 const protobuf = require('protobufjs');
-const { setup, host, port, password } = require('../setup');
+const { setup, host, port, connectionOpts } = require('../setup');
 
 const beerProto = `syntax = "proto3";
 package quickstart;
@@ -28,7 +28,7 @@ message Beer {
 }`;
 
 const CACHE_CONFIG =
-  '<distributed-cache>' +
+  '<distributed-cache statistics="true">' +
   '<encoding><key media-type="text/plain"/><value media-type="application/x-protostream"/></encoding>' +
   '<indexing enabled="true" storage="filesystem" startup-mode="AUTO">' +
   '<indexed-entities><indexed-entity>quickstart.Beer</indexed-entity></indexed-entities>' +
@@ -71,25 +71,13 @@ const beers = [
    descriptionEmbedding: [0.25, 0.35, 0.60]}
 ];
 
-const authOpts = {
-  authentication: {
-    enabled: true,
-    saslMechanism: 'SCRAM-SHA-256',
-    userName: 'admin',
-    password
-  }
-};
-
 async function main() {
-  await setup();
-
   const root = new protobuf.Root();
   protobuf.parse(beerProto, root);
   const Beer = root.lookupType('.quickstart.Beer');
 
   // Register schema on the server
-  const metaClient = await ispn.client({port, host}, {
-    ...authOpts,
+  const metaClient = await setup({
     cacheName: '___protobuf_metadata',
     dataFormat: {keyType: 'text/plain', valueType: 'text/plain'}
   });
@@ -101,10 +89,7 @@ async function main() {
   }
 
   // Create the indexed cache
-  const adminClient = await ispn.client({port, host}, {
-    ...authOpts,
-    clientIntelligence: 'BASIC'
-  });
+  const adminClient = await ispn.client({port, host}, connectionOpts());
   try {
     await adminClient.admin.getOrCreateCache('beers', CACHE_CONFIG);
   } finally {
@@ -112,15 +97,13 @@ async function main() {
   }
 
   // Connect to the cache with protostream encoding
-  const client = await ispn.client({port, host}, {
-    ...authOpts,
+  const client = await ispn.client({port, host}, connectionOpts({
     cacheName: 'beers',
-    topologyUpdates: false,
     dataFormat: {
       keyType: 'text/plain',
       valueType: 'application/x-protostream'
     }
-  });
+  }));
 
   try {
     client.registerProtostreamRoot(root);
@@ -220,11 +203,10 @@ async function main() {
   }
 
   // Clean up schema
-  const cleanupClient = await ispn.client({port, host}, {
-    ...authOpts,
+  const cleanupClient = await ispn.client({port, host}, connectionOpts({
     cacheName: '___protobuf_metadata',
     dataFormat: {keyType: 'text/plain', valueType: 'text/plain'}
-  });
+  }));
   try {
     await cleanupClient.remove('quickstart/Beer.proto');
   } finally {

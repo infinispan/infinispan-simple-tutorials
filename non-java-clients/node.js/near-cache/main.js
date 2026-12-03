@@ -1,32 +1,17 @@
 'use strict';
 
 const ispn = require('infinispan');
-const { setup, host, port, password } = require('../setup');
-
-const authOpts = {
-  authentication: {
-    enabled: true,
-    saslMechanism: 'SCRAM-SHA-256',
-    userName: 'admin',
-    password
-  }
-};
+const { setup, host, port, connectionOpts } = require('../setup');
 
 async function main() {
-  await setup();
-
   // Client without near cache
-  const remoteClient = await ispn.client({port, host}, {
-    ...authOpts,
-    cacheName: 'test'
-  });
+  const remoteClient = await setup({cacheName: 'test'});
 
   // Client with near cache
-  const nearClient = await ispn.client({port, host}, {
-    ...authOpts,
+  const nearClient = await ispn.client({port, host}, connectionOpts({
     cacheName: 'test',
     nearCache: {maxEntries: 20}
-  });
+  }));
 
   try {
     const numEntries = 20;

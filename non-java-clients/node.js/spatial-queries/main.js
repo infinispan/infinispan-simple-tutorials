@@ -2,7 +2,7 @@
 
 const ispn = require('infinispan');
 const protobuf = require('protobufjs');
-const { setup, host, port, password } = require('../setup');
+const { setup, host, port, connectionOpts } = require('../setup');
 
 const restaurantProto = `syntax = "proto3";
 package tutorial;
@@ -95,18 +95,7 @@ const trainRoutes = [
   {name: 'Bologna-Venice', departureLat: BOLOGNA.lat, departureLon: BOLOGNA.lon, arrivalLat: VENICE.lat, arrivalLon: VENICE.lon}
 ];
 
-const authOpts = {
-  authentication: {
-    enabled: true,
-    saslMechanism: 'SCRAM-SHA-256',
-    userName: 'admin',
-    password
-  }
-};
-
 async function main() {
-  await setup();
-
   const root = new protobuf.Root();
   protobuf.parse(restaurantProto, root);
   protobuf.parse(trainRouteProto, root);
@@ -114,8 +103,7 @@ async function main() {
   const TrainRoute = root.lookupType('.tutorial.TrainRoute');
 
   // Register schemas on the server
-  const metaClient = await ispn.client({port, host}, {
-    ...authOpts,
+  const metaClient = await setup({
     cacheName: '___protobuf_metadata',
     dataFormat: {keyType: 'text/plain', valueType: 'text/plain'}
   });
@@ -129,12 +117,9 @@ async function main() {
   }
 
   // Create the indexed cache (schemas must be registered first)
-  const adminClient = await ispn.client({port, host}, {
-    ...authOpts,
-    clientIntelligence: 'BASIC'
-  });
+  const adminClient = await ispn.client({port, host}, connectionOpts());
   try {
-    const cacheConfig = '<distributed-cache>' +
+    const cacheConfig = '<distributed-cache statistics="true">' +
       '<encoding><key media-type="text/plain"/><value media-type="application/x-protostream"/></encoding>' +
       '<indexing enabled="true" storage="filesystem" startup-mode="AUTO">' +
       '<indexed-entities>' +
@@ -147,15 +132,13 @@ async function main() {
   }
 
   // Connect to the indexed spatial cache
-  const client = await ispn.client({port, host}, {
-    ...authOpts,
+  const client = await ispn.client({port, host}, connectionOpts({
     cacheName: 'spatialCache',
-    topologyUpdates: false,
     dataFormat: {
       keyType: 'text/plain',
       valueType: 'application/x-protostream'
     }
-  });
+  }));
 
   try {
     client.registerProtostreamRoot(root);
@@ -231,11 +214,10 @@ async function main() {
   }
 
   // Clean up schemas
-  const cleanupClient = await ispn.client({port, host}, {
-    ...authOpts,
+  const cleanupClient = await ispn.client({port, host}, connectionOpts({
     cacheName: '___protobuf_metadata',
     dataFormat: {keyType: 'text/plain', valueType: 'text/plain'}
-  });
+  }));
   try {
     await cleanupClient.remove('tutorial/Restaurant.proto');
     await cleanupClient.remove('tutorial/TrainRoute.proto');
