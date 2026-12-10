@@ -48,7 +48,8 @@ If the context doesn't contain enough information to fully answer the question, 
 Do not add more information than what is present in the retrieved chunks.
 Remember: Explain how you're using the retrieved information to reach your conclusions.
 `,
-  model: 'openai/gpt-5-nano',
+  model: 'openai/gpt-4o-mini',
   tools: { vectorQueryTool },
+  toolChoice: 'auto',
   memory: new Memory(),
 });
