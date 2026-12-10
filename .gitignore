@@ -64,3 +64,5 @@ library.*
 !/docs/
 /docs/
 !/infinispan-ai/mastra/.env
+!/infinispan-ai/mastra/.mastra/
+!/infinispan-ai/mastra/src/mastra/public/
