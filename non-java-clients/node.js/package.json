@@ -24,6 +24,6 @@
   },
   "dependencies": {
     "infinispan": "^0.16.5",
-    "protobufjs": "^7.0.0"
+    "protobufjs": "^8.8.1"
   }
 }
