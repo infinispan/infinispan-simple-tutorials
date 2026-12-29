@@ -21,7 +21,7 @@ jobs:
       - name: Setup Java
         uses: actions/setup-java@v6
         with:
-          java-version: '17'
+          java-version: '21'
           distribution: 'temurin'
           cache: maven
 
@@ -46,7 +46,7 @@ jobs:
           # Wait for server to startup
           curl --fail --silent --show-error --retry-all-errors --retry 240 --retry-delay 1 http://localhost:11222/rest/v2/cache-managers/default/health/status > /dev/null
 
-      - name: JDK 17 Tests
+      - name: JDK 21 Tests
         run: ./mvnw -B clean install -Dmaven.test.failure.ignore=true
 
       - name: Restart Infinispan Server for Node.js Tests
@@ -74,7 +74,7 @@ jobs:
         uses: actions/upload-artifact@v7
         if: success() || failure()
         with:
-          name: jdk17-test-results
+          name: jdk21-test-results
           path: "**/target/*-reports*/**/TEST-*.xml"
 
       - name: Get thread dump on failure

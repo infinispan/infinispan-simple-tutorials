@@ -20,12 +20,12 @@ This tutorial shows what Quarkus adds on top of plain LangChain4j:
 
 == Prerequisites
 
-* Java 17+
+* Java 21+ (on macOS, use an ARM64 JDK for the native tokenizer)
 * Maven 3.9+
 * Docker or Podman (for DevServices to start Infinispan and Ollama)
 
-NOTE: Both Infinispan Server and Ollama are started automatically by Quarkus DevServices.
-No manual setup is needed.
+The project uses Quarkus 4 and its `quarkus-langchain4j-bom` to manage the LangChain4j dependencies.
+Quarkus Dev Services starts Infinispan Server and Ollama for you.
 
 == Step 1: The AI Service
 
@@ -56,18 +56,7 @@ and the Easy RAG document ingestion:
 
 [source,properties]
 ----
-# Infinispan Embedding Store
-quarkus.langchain4j.infinispan.dimension=384
-
-# Ollama Chat Model
-quarkus.langchain4j.ollama.chat-model.model-id=llama3.2
-
-# Easy RAG: ingest documents from classpath
-quarkus.langchain4j.easy-rag.path=docs
-quarkus.langchain4j.easy-rag.path-type=classpath
-quarkus.langchain4j.easy-rag.max-segment-size=200
-quarkus.langchain4j.easy-rag.max-overlap-size=50
-quarkus.langchain4j.easy-rag.max-results=3
+include::src/main/resources/application.properties[tag=config]
 ----
 
 Key points:

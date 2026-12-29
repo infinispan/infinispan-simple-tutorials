@@ -203,16 +203,24 @@
         <module>integrations/spring-boot/session-remote</module>
         <module>integrations/spring-boot/cache-embedded</module>
         <module>integrations/spring-boot/session-embedded</module>
-        <module>integrations/quarkus/infinispan-client-example</module>
         <module>infinispan-embedded/metrics</module>
         <module>infinispan-embedded/security</module>
         <module>infinispan-ai/langchain4j</module>
-        <module>infinispan-ai/quarkus-langchain4j</module>
         <module>infinispan-ai/vector-search</module>
         <module>infinispan-ai/spring-ai</module>
     </modules>
 
     <profiles>
+        <profile>
+            <id>quarkus</id>
+            <activation>
+                <jdk>[21,)</jdk>
+            </activation>
+            <modules>
+                <module>integrations/quarkus/infinispan-client-example</module>
+                <module>infinispan-ai/quarkus-langchain4j</module>
+            </modules>
+        </profile>
         <profile>
             <id>guides</id>
             <modules>
