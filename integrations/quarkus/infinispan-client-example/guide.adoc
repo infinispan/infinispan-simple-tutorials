@@ -12,10 +12,11 @@ How to use the Quarkus Infinispan client extension to connect to an Infinispan S
 
 == Prerequisites
 
-* Java 17+
-* Quarkus
+* Java 21+
+* Maven 3.9+
+* Docker or Podman for Quarkus Dev Services
 
-You don't need an Infinispan Server running, use Quarkus Dev Services.
+The project uses Quarkus 4. Dev Services starts Infinispan Server for you.
 
 == Step 1: Add Dependencies
 
@@ -74,7 +75,7 @@ Then query the REST endpoints:
 [source,bash]
 ----
 curl http://localhost:8080/characters/0
-curl "http://localhost:8080/characters/query?term=dragon"
+curl "http://localhost:8080/characters/query?term=Felix"
 ----
 
 == What's Next

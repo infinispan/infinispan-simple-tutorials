@@ -5,6 +5,7 @@ Install the required Java and Maven versions before you build and run {brandname
 .Java
 
 * {brandname} requires Java 17 as the minimum version.
+* Maven includes the Quarkus 4 tutorials automatically when you build with Java 21 or later.
 
 .Maven
 
