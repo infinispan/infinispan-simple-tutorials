@@ -3,17 +3,24 @@
 
 [NOTE]
 ====
-These code tutorials use {brandname} Server and require Docker, Podman or at least one running instance.
-Dev Services are used.
+The Quarkus 4 tutorials require Java 21 or later.
+Quarkus Dev Services uses Docker or Podman to start {brandname} Server and, for the LangChain4j tutorial, Ollama.
 ====
 
 .Run Quarkus examples
 
-* Test Infinispan Client
+Run the Infinispan client tutorial from the repository root.
 
 [source,bash,options="nowrap",subs=attributes+]
 ----
-$ ./mvnw quarkus:dev
+$ ./mvnw -f integrations/quarkus/infinispan-client-example quarkus:dev
+----
+
+Run the LangChain4j tutorial from the repository root.
+
+[source,bash,options="nowrap",subs=attributes+]
+----
+$ ./mvnw -f infinispan-ai/quarkus-langchain4j quarkus:dev
 ----
 
 == {brandname} documentation
