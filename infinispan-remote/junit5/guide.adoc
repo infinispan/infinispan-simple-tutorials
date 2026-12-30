@@ -23,7 +23,7 @@ Add the Infinispan JUnit 5 test driver to your `pom.xml`:
 ----
 <dependency>
    <groupId>org.infinispan</groupId>
-   <artifactId>infinispan-server-testdriver-junit5</artifactId>
+   <artifactId>infinispan-server-testdriver-core</artifactId>
    <version>${version.infinispan}</version>
    <scope>test</scope>
 </dependency>
@@ -46,6 +46,10 @@ Use `@RegisterExtension` to start an Infinispan Server automatically, then test 
 ----
 include::src/test/java/org/infinispan/tutorial/simple/remote/junit5/CachingServiceTest.java[tag=setup-and-test]
 ----
+
+On macOS, Docker and Podman run containers inside a virtual machine.
+The `hotrod()` helper connects through the host and port that Testcontainers maps to port `11222`.
+With `ClientIntelligence.BASIC`, the client keeps using that address even when the server advertises its private IP.
 
 You can also test with a cache created directly by the extension:
 
