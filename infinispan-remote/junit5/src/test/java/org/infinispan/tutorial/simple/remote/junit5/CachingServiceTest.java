@@ -5,7 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.infinispan.client.hotrod.RemoteCache;
 import org.infinispan.client.hotrod.RemoteCacheManager;
+import org.infinispan.client.hotrod.configuration.ClientIntelligence;
+import org.infinispan.client.hotrod.configuration.ConfigurationBuilder;
+import org.infinispan.commons.util.OS;
 import org.infinispan.commons.util.Version;
+import org.infinispan.server.test.api.HotRodTestClientDriver;
+import org.infinispan.server.test.core.ContainerInfinispanServerDriver;
 import org.infinispan.server.test.core.ServerRunMode;
 import org.infinispan.server.test.core.TestSystemPropertyNames;
 import org.infinispan.server.test.jupiter.InfinispanServerExtension;
@@ -36,9 +41,22 @@ public class CachingServiceTest {
       return InfinispanServerExtensionBuilder.server();
    }
 
+   private static HotRodTestClientDriver hotrod() {
+      var client = infinispanServerExtension.hotrod();
+      if (OS.getCurrentOs() == OS.MAC_OS &&
+            infinispanServerExtension.getServerDriver() instanceof ContainerInfinispanServerDriver driver) {
+         // On macOS the container's private IP is only reachable inside the VM.
+         var container = driver.getContainers().get(0).getGenericContainer();
+         var builder = new ConfigurationBuilder().clientIntelligence(ClientIntelligence.BASIC);
+         builder.addServer().host(container.getHost()).port(container.getMappedPort(11222));
+         client.withClientConfiguration(builder);
+      }
+      return client;
+   }
+
    @Test
    public void testUsingRemoteCacheManager(){
-      RemoteCacheManager remoteCacheManager = infinispanServerExtension.hotrod().createRemoteCacheManager();
+      RemoteCacheManager remoteCacheManager = hotrod().createRemoteCacheManager();
 
       // Create the CachingService passing the RemoteCacheManager
       CachingService cachingService = new CachingService(remoteCacheManager);
@@ -56,7 +74,7 @@ public class CachingServiceTest {
    @Test
    public void testUsingACache(){
       // Grab the cache created in the context of this test
-      RemoteCache<String, String> cache = infinispanServerExtension.hotrod().create();
+      RemoteCache<String, String> cache = hotrod().create();
 
       // Put some data in the cache
       cache.put("123", "Mickey");
